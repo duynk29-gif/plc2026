@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Quản Trị Hệ Thống | Poly Champion Cup 2026</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-light: #1E293B;
+      --orange: #F97316;
+      --orange-hover: #EA580C;
+      --white: #FFFFFF;
+      --bg: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --error-bg: #FEF2F2;
+      --error-text: #991B1B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    #screen-loading {
+      min-height: 100vh;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #screen-login {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .login-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 28px 24px;
+      text-align: center;
+      border-bottom: 4px solid var(--orange);
+    }
+    .login-badge {
+      display: inline-block;
+      background: rgba(249,115,22,0.18);
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .login-header h1 { font-size: 20px; font-weight: 700; }
+    .login-header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+    .login-body { padding: 28px 24px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: var(--white);
+    }
+    input:focus, select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--orange); color: var(--white); }
+    .btn-primary:hover:not(:disabled) { background: var(--orange-hover); }
+    .btn-outline { background: var(--white); border: 1px solid #CBD5E1; color: var(--navy); }
+    .btn-outline:hover { background: #F8FAFC; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; }
+    .btn-danger:hover { background: #FECACA; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .w-full { width: 100%; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+    .alert-error { background: var(--error-bg); color: var(--error-text); border-color: #FECACA; }
+    .alert-success { background: var(--success-bg); color: var(--success-text); border-color: #A7F3D0; }
+
+    #screen-app { min-height: 100vh; display: flex; }
+    .sidebar {
+      width: 265px;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .sidebar-brand {
+      height: 64px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-dot {
+      display: inline-block; width: 10px; height: 10px;
+      background: var(--orange); border-radius: 50%; margin-right: 8px;
+    }
+    .user-box {
+      padding: 16px 20px;
+      background: var(--navy-light);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .role-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(249,115,22,0.2);
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+    .user-email { font-size: 12px; color: #CBD5E1; word-break: break-all; }
+
+    .nav-list { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover:not(.disabled) { background: rgba(255,255,255,0.07); color: var(--white); }
+    .nav-item.active { background: var(--orange); color: var(--white); font-weight: 600; }
+    .nav-item.disabled { opacity: 0.45; cursor: not-allowed; }
+    .tag-phase { font-size: 10px; background: rgba(255,255,255,0.12); padding: 2px 6px; border-radius: 4px; }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 64px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+    .hero-banner {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 24px;
+      border-left: 6px solid var(--orange);
+      margin-bottom: 24px;
+    }
+    .hero-banner h2 { font-size: 20px; margin-bottom: 6px; }
+    .hero-banner p { font-size: 14px; color: #CBD5E1; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--navy); }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 6px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #F8FAFC; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+
+    .badge-active { background: #DCFCE7; color: #166534; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-locked { background: #FEE2E2; color: #991B1B; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; z-index: 50;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="screen-loading">
+    <div class="spinner"></div>
+    <p style="font-size:14px;color:#CBD5E1;">Đang xác thực quyền truy cập...</p>
+  </div>
+
+  <div id="screen-login" class="hidden">
+    <div class="login-card">
+      <div class="login-header">
+        <span class="login-badge">ADMIN PORTAL</span>
+        <h1>POLY CHAMPION CUP 2026</h1>
+        <p>Hệ thống Quản trị & Điều hành Giải đấu</p>
+      </div>
+      <form id="login-form" class="login-body">
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <div class="form-group">
+          <label for="login-email">Email quản trị</label>
+          <input type="email" id="login-email" required autocomplete="username" placeholder="duynk29@fpt.edu.vn" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary w-full">
+          Đăng nhập hệ thống
+        </button>
+        <div style="text-align:center;margin-top:16px;">
+          <a href="/" style="font-size:12px;color:#64748B;text-decoration:none;">
+            ← Quay lại website dành cho sinh viên
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="screen-app" class="hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div><span class="brand-dot"></span>POLY CHAMPION CUP</div>
+      </div>
+
+      <div class="user-box">
+        <div id="ui-role-badge" class="role-pill">ROLE</div>
+        <div id="ui-user-name" style="font-size:14px;font-weight:600;"></div>
+        <div id="ui-user-email" class="user-email"></div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="dashboard">
+          <span>Tổng quan (Dashboard)</span>
+        </button>
+        <button id="nav-users" class="nav-item hidden" data-tab="users">
+          <span>Tài khoản & Phân quyền</span>
+        </button>
+        <button id="nav-audit" class="nav-item hidden" data-tab="audit">
+          <span>Nhật ký hệ thống</span>
+        </button>
+        <button class="nav-item disabled" disabled>
+          <span>Đội bóng & Hồ sơ</span>
+          <span class="tag-phase">GĐ 2</span>
+        </button>
+        <button class="nav-item disabled" disabled>
+          <span>Lịch thi đấu</span>
+          <span class="tag-phase">GĐ 2</span>
+        </button>
+        <button class="nav-item disabled" disabled>
+          <span>Kết quả & Tỷ số</span>
+          <span class="tag-phase">GĐ 2</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">
+          Xem trang sinh viên ↗
+        </a>
+        <button id="logout-btn" class="btn btn-danger btn-sm">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button id="menu-toggle" class="menu-toggle">☰</button>
+          <strong style="font-size:15px;">Bảng Điều Khiển Quản Trị — Giai Đoạn 1</strong>
+        </div>
+        <span id="topbar-role" style="font-size:12px;font-weight:700;background:var(--navy);color:#fff;padding:4px 10px;border-radius:999px;"></span>
+      </header>
+
+      <main class="content">
+        <div id="global-alert" class="alert hidden"></div>
+
+        <section id="tab-dashboard">
+          <div class="hero-banner">
+            <h2 id="welcome-title">Xin chào!</h2>
+            <p id="welcome-desc">Phiên làm việc đã được xác thực an toàn bằng Session Cookie & Firebase Custom Claims.</p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="stat-label">Trạng thái bảo mật</div>
+              <div class="stat-value" style="color:#059669;font-size:18px;">Đã kích hoạt (GĐ 1)</div>
+              <p style="font-size:12px;color:var(--muted);margin-top:4px;">Phân quyền 3 cấp & Firestore Rules đã sẵn sàng.</p>
+            </div>
+            <div class="card">
+              <div class="stat-label">Đội đăng ký hiện có</div>
+              <div id="stat-teams" class="stat-value">—</div>
+              <p style="font-size:12px;color:var(--muted);margin-top:4px;">Cơ sở dữ liệu Firestore hoạt động ổn định.</p>
+            </div>
+            <div class="card">
+              <div class="stat-label">Trận đấu trên hệ thống</div>
+              <div id="stat-matches" class="stat-value">—</div>
+              <p style="font-size:12px;color:var(--muted);margin-top:4px;">Quản lý lịch & tỷ số sẽ mở khóa ở Giai đoạn 2.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Phạm vi quyền hạn của tài khoản hiện tại</div>
+            <ul id="perm-list" style="padding-left:20px;font-size:14px;color:#334155;display:flex;flex-direction:column;gap:8px;"></ul>
+          </div>
+        </section>
+
+        <section id="tab-users" class="hidden">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-title">Cấp tài khoản quản trị mới</div>
+            <form id="create-user-form" class="form-grid">
+              <input type="text" id="new-name" required placeholder="Họ và tên" />
+              <input type="email" id="new-email" required placeholder="Email đăng nhập" />
+              <input type="password" id="new-password" required minlength="8" placeholder="Mật khẩu (>= 8 ký tự)" />
+              <select id="new-role">
+                <option value="ORGANIZER">Ban tổ chức (ORGANIZER)</option>
+                <option value="REFEREE">Trọng tài (REFEREE)</option>
+                <option value="SUPER_ADMIN">Super Admin (SUPER_ADMIN)</option>
+              </select>
+              <button type="submit" id="create-user-btn" class="btn btn-primary">+ Tạo tài khoản</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Danh sách tài khoản quản trị</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thành viên</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-tbody">
+                  <tr><td colspan="4" style="text-align:center;color:var(--muted);">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-audit" class="hidden">
+          <div class="card">
+            <div class="card-title">Nhật ký thao tác quản trị (100 bản ghi gần nhất)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Tài khoản</th>
+                    <th>Vai trò</th>
+                    <th>Hành động</th>
+                    <th>Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+
+    const ROLE_PERMISSIONS = {
+      SUPER_ADMIN: [
+        'Toàn quyền hệ thống Poly Champion Cup 2026.',
+        'Tạo tài khoản, cấp quyền và khóa tài khoản Ban tổ chức (ORGANIZER) & Trọng tài (REFEREE).',
+        'Quản lý toàn bộ giải đấu, xem nhật ký hệ thống.'
+      ],
+      ORGANIZER: [
+        'Quản lý đội bóng, cầu thủ và duyệt hồ sơ đăng ký tham dự.',
+        'Quản lý lịch thi đấu, thông báo giải đấu.',
+        'Xác nhận kết quả trận đấu do Trọng tài gửi lên.'
+      ],
+      REFEREE: [
+        'Xem lịch thi đấu được Ban tổ chức phân công.',
+        'Nhập tỷ số và gửi kết quả chờ Ban tổ chức xác nhận.',
+        'Không được tự duyệt kết quả và không được quản lý tài khoản.'
+      ]
+    };
+
+    let currentUser = null;
+    let currentUid = null;
+
+    function showAlert(msg, type = 'success') {
+      const box = $('global-alert');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 5000);
+    }
+
+    function showScreen(name, errorHint) {
+      $('screen-loading').classList.add('hidden');
+      $('screen-login').classList.add('hidden');
+      $('screen-app').classList.add('hidden');
+      $('screen-' + name).classList.remove('hidden');
+      if (name === 'login' && errorHint) {
+        const errBox = $('login-error');
+        errBox.textContent = errorHint;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        showScreen('login');
+        throw new Error('Phiên đăng nhập đã hết hạn.');
+      }
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || 'Có lỗi xảy ra.');
+      }
+      return data;
+    }
+
+    async function checkAuth() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch('/api/auth?action=me', {
+          credentials: 'same-origin',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          showScreen('login', (data && data.error) || ('Lỗi API xác thực (HTTP ' + res.status + ').'));
+          return;
+        }
+        if (!data || !data.authenticated || !data.user) {
+          showScreen('login');
+          return;
+        }
+        currentUser = data.user;
+        currentUid = data.user.uid;
+        initAdminUI();
+      } catch (err) {
+        clearTimeout(timer);
+        showScreen('login', err.name === 'AbortError'
+          ? 'Kết nối tới máy chủ xác thực quá thời gian. Vui lòng thử đăng nhập lại.'
+          : 'Không thể kết nối API xác thực. Hãy kiểm tra triển khai trên Vercel.');
+      }
+    }
+
+    function initAdminUI() {
+      $('ui-role-badge').textContent = currentUser.role;
+      $('topbar-role').textContent = currentUser.roleLabel;
+      $('ui-user-name').textContent = currentUser.name;
+      $('ui-user-email').textContent = currentUser.email;
+      $('welcome-title').textContent = 'Xin chào, ' + currentUser.name;
+
+      const permList = $('perm-list');
+      permList.innerHTML = '';
+      (ROLE_PERMISSIONS[currentUser.role] || []).forEach((text) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        permList.appendChild(li);
+      });
+
+      if (currentUser.role === 'SUPER_ADMIN') {
+        $('nav-users').classList.remove('hidden');
+        $('nav-audit').classList.remove('hidden');
+      }
+
+      showScreen('app');
+      loadOverview();
+    }
+
+    async function loadOverview() {
+      try {
+        const data = await api('/api/admin?action=overview');
+        $('stat-teams').textContent = data.stats.totalTeams;
+        $('stat-matches').textContent = data.stats.totalMatches;
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    }
+
+    async function loadStaff() {
+      if (currentUser.role !== 'SUPER_ADMIN') return;
+      const tbody = $('staff-tbody');
+      try {
+        const data = await api('/api/admin?action=staff');
+        currentUid = data.currentUid;
+        if (!data.staff.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748B;">Chưa có tài khoản nhân sự nào trong danh sách.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.staff
+          .map((u) => {
+            const isSelf = u.uid === currentUid;
+            return `
+              <tr>
+                <td>
+                  <strong>${escapeHtml(u.name)}</strong> ${isSelf ? '<span style="color:#F97316;font-size:12px;">(Bạn)</span>' : ''}
+                  <div style="font-size:12px;color:#64748B;">${escapeHtml(u.email)}</div>
+                </td>
+                <td>
+                  <select ${isSelf ? 'disabled' : ''} onchange="window.__updateRole('${u.uid}', this.value)" style="width:auto;padding:6px 8px;font-size:13px;">
+                    <option value="SUPER_ADMIN" ${u.role === 'SUPER_ADMIN' ? 'selected' : ''}>Super Admin (SUPER_ADMIN)</option>
+                    <option value="ORGANIZER" ${u.role === 'ORGANIZER' ? 'selected' : ''}>Ban tổ chức (ORGANIZER)</option>
+                    <option value="REFEREE" ${u.role === 'REFEREE' ? 'selected' : ''}>Trọng tài (REFEREE)</option>
+                  </select>
+                </td>
+                <td>
+                  ${u.active ? '<span class="badge-active">Đang hoạt động</span>' : '<span class="badge-locked">Đã khóa</span>'}
+                </td>
+                <td style="text-align:right;white-space:nowrap;">
+                  ${
+                    isSelf
+                      ? '<span style="font-size:12px;color:#94A3B8;">Tài khoản hiện tại</span>'
+                      : `
+                        <button class="btn btn-outline btn-sm" onclick="window.__toggleActive('${u.uid}', ${!u.active})">
+                          ${u.active ? 'Khóa' : 'Mở khóa'}
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="window.__deleteUser('${u.uid}', '${escapeHtml(u.email)}')">
+                          Xóa
+                        </button>
+                      `
+                  }
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    }
+
+    async function loadAudit() {
+      if (currentUser.role !== 'SUPER_ADMIN') return;
+      const tbody = $('audit-tbody');
+      try {
+        const data = await api('/api/admin?action=audit');
+        tbody.innerHTML = data.logs
+          .map(
+            (l) => `
+            <tr>
+              <td style="font-size:12px;white-space:nowrap;">${escapeHtml(l.at)}</td>
+              <td>${escapeHtml(l.email)}</td>
+              <td><strong>${escapeHtml(l.role)}</strong></td>
+              <td>${escapeHtml(l.action)}</td>
+              <td style="font-size:12px;color:#64748B;">${escapeHtml(l.detail)}</td>
+            </tr>
+          `
+          )
+          .join('');
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.__updateRole = async (uid, role) => {
+      try {
+        const res = await api('/api/admin?action=staffUpdate', {
+          method: 'POST',
+          body: JSON.stringify({ uid, role })
+        });
+        showAlert(res.message || 'Đã cập nhật vai trò.');
+        loadStaff();
+      } catch (e) {
+        showAlert(e.message, 'error');
+        loadStaff();
+      }
+    };
+
+    window.__toggleActive = async (uid, active) => {
+      try {
+        const res = await api('/api/admin?action=staffUpdate', {
+          method: 'POST',
+          body: JSON.stringify({ uid, active })
+        });
+        showAlert(res.message || 'Đã cập nhật trạng thái.');
+        loadStaff();
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    };
+
+    window.__deleteUser = async (uid, email) => {
+      if (!confirm('Xác nhận xóa vĩnh viễn tài khoản ' + email + '?')) return;
+      try {
+        const res = await api('/api/admin?action=staffDelete', {
+          method: 'POST',
+          body: JSON.stringify({ uid })
+        });
+        showAlert(res.message || 'Đã xóa tài khoản.');
+        loadStaff();
+      } catch (e) {
+        showAlert(e.message, 'error');
+      }
+    };
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = $('login-error');
+      const btn = $('login-btn');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Đang xác thực...';
+
+      try {
+        const res = await fetch('/api/auth?action=login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: $('login-email').value.trim(),
+            password: $('login-password').value
+          })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || ('Đăng nhập thất bại (HTTP ' + res.status + ').'));
+        }
+        await checkAuth();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập hệ thống';
+      }
+    });
+
+    $('logout-btn').addEventListener('click', async () => {
+      await fetch('/api/auth?action=logout', { method: 'POST', credentials: 'same-origin' });
+      currentUser = null;
+      showScreen('login');
+    });
+
+    $('create-user-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('create-user-btn');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/admin?action=staffCreate', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: $('new-name').value.trim(),
+            email: $('new-email').value.trim(),
+            password: $('new-password').value,
+            role: $('new-role').value
+          })
+        });
+        showAlert(res.message);
+        $('create-user-form').reset();
+        loadStaff();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        if (tab !== 'dashboard' && currentUser.role !== 'SUPER_ADMIN') {
+          showAlert('Bạn không có quyền truy cập mục này.', 'error');
+          return;
+        }
+        document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        $('tab-dashboard').classList.add('hidden');
+        $('tab-users').classList.add('hidden');
+        $('tab-audit').classList.add('hidden');
+        $('tab-' + tab).classList.remove('hidden');
+
+        $('sidebar').classList.remove('open');
+
+        if (tab === 'users') loadStaff();
+        if (tab === 'audit') loadAudit();
+      });
+    });
+
+    $('menu-toggle').addEventListener('click', () => {
+      $('sidebar').classList.toggle('open');
+    });
+
+    checkAuth();
+  })();
+  </script>
+</body>
+</html>
